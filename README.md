@@ -1,10 +1,20 @@
-# Visit counter with Flask, Redis and Docker Compose
+# Visit counter with Flask, Redis, nginx and Docker Compose
 
-A small web app that counts visits. Flask serves the pages, and Redis stores the count. Each part runs in its own container.
+A small web app that counts visits. nginx spreads the traffic across three Flask containers, and Redis stores the count.
 
 ## Architecture
 
-Browser -> Flask (port 5000) -> Redis (port 6379)
+```mermaid
+flowchart LR
+    Browser -->|port 5000| nginx
+    nginx --> web1[Flask 1]
+    nginx --> web2[Flask 2]
+    nginx --> web3[Flask 3]
+    web1 --> Redis
+    web2 --> Redis
+    web3 --> Redis
+    Redis --> Volume[(redis-data)]
+```
 
 ## Run it
 
@@ -15,19 +25,17 @@ docker compose up -d --build
 ```
 
 - http://localhost:5000 shows a welcome message
-- http://localhost:5000/count adds one visit and shows the total
+- http://localhost:5000/count adds one visit and shows which container answered
 
-Stop it with `docker compose down`.
+Stop it with `docker compose down`. The count is kept in the volume.
 
-## Configuration
+## What it shows
 
-| Variable | Purpose | Value in Compose |
-|---|---|---|
-| REDIS_HOST | Name of the Redis service | redis |
-| REDIS_PORT | Redis port | 6379 |
+- **Load balancing:** nginx sends requests to the Flask containers in turn
+- **Stateless app:** the count lives in Redis, so any Flask container can answer
+- **Persistent data:** a named volume keeps the count when containers are removed
+- **Configuration:** the Redis address comes from environment variables
 
-## Next steps
+## A problem I solved
 
-- Keep the count when the containers are removed
-- Run several Flask containers behind nginx
-
+The counter went back to 1 after `docker compose down`, because Redis stored its data inside the container. I added a named volume and turned on append-only mode. The count then survived a full restart.

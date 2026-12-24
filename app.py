@@ -1,4 +1,5 @@
 import os
+import socket
 
 import redis
 from flask import Flask
@@ -13,13 +14,13 @@ db = redis.Redis(
 
 @app.route("/")
 def hjem():
-    return "Velkommen til CoderCo-telleren min!"
+    return "Velkommen til CoderCo-telleren min!\n"
 
 
 @app.route("/count")
 def tell():
     antall = db.incr("besok")
-    return f"Antall besøk: {antall}"
+    return f"Antall besøk: {antall} (container {socket.gethostname()})\n"
 
 
 if __name__ == "__main__":
