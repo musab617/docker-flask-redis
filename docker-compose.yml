@@ -11,3 +11,9 @@ services:
 
   redis:
     build: ./redis
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+
+volumes:
+  redis-data:
