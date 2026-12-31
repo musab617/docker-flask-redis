@@ -39,3 +39,7 @@ Stop it with `docker compose down`. The count is kept in the volume.
 ## A problem I solved
 
 The counter went back to 1 after `docker compose down`, because Redis stored its data inside the container. I added a named volume and turned on append-only mode. The count then survived a full restart.
+
+## Smaller and safer image
+
+I moved the app to a multi-stage build on Alpine, which took the image from 207 MB to 112 MB. The final stage only holds the virtual environment and `app.py`. The container runs as a regular user instead of root, and gunicorn replaces the Flask development server.

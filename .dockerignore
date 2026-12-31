@@ -1,0 +1,7 @@
+.git
+.env
+README.md
+docker-compose.yml
+nginx.conf
+redis
+__pycache__
