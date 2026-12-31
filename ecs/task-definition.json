@@ -1,0 +1,30 @@
+{
+  "family": "flask-counter",
+  "requiresCompatibilities": ["FARGATE"],
+  "networkMode": "awsvpc",
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "arn:aws:iam::ACCOUNT_ID:role/ecsTaskExecutionRole",
+  "containerDefinitions": [
+    {
+      "name": "web",
+      "image": "ACCOUNT_ID.dkr.ecr.eu-north-1.amazonaws.com/flask-counter:v1",
+      "essential": true,
+      "portMappings": [{ "containerPort": 5000 }],
+      "environment": [{ "name": "REDIS_HOST", "value": "localhost" }],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/flask-counter",
+          "awslogs-region": "eu-north-1",
+          "awslogs-stream-prefix": "web"
+        }
+      }
+    },
+    {
+      "name": "redis",
+      "image": "public.ecr.aws/docker/library/redis:7-alpine",
+      "essential": true
+    }
+  ]
+}
